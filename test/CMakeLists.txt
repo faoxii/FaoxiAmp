@@ -22,6 +22,7 @@ add_executable(FaoxiAmpPluginTest
         source/WaveshaperTest.cpp
         source/DcBlockerTest.cpp
         source/SmoothedGainTest.cpp
+        source/ThreeBandEqTest.cpp
 
 )
 
