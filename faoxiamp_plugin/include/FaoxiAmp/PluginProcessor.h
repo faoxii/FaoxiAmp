@@ -7,6 +7,8 @@
 #include "FaoxiAmp/Parameters.h"
 #include "FaoxiAmp/SmoothedGain.h"
 #include "FaoxiAmp/Waveshaper.h"
+#include "FaoxiAmp/ThreeBandEq.h"
+
 
 namespace faoxiamp {
 class PluginProcessor : public juce::AudioProcessor {
@@ -47,6 +49,7 @@ private:
   InputGain inputGain;
   DcBlocker dcBlocker;
   SmoothedGain outputVolume; // master volume
+  ThreeBandEq eq;
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

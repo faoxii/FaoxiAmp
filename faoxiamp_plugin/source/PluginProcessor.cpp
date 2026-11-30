@@ -57,11 +57,14 @@ void PluginProcessor::changeProgramName(int index,
 
 void PluginProcessor::prepareToPlay(double sampleRate,
                                     int expectedMaxFramesPerBlock) {
-  // TODO(Mathis): prepare the rest of the chain (EQ, cab)
+  // TODO(Mathis): prepare the rest of the chain (cab)
   juce::ignoreUnused(expectedMaxFramesPerBlock);
+  const auto numChannels =
+      juce::jmax(getTotalNumInputChannels(), getTotalNumOutputChannels());
   inputGain.prepare(sampleRate);
-  dcBlocker.prepare(sampleRate, juce::jmax(getTotalNumInputChannels(),
-                                           getTotalNumOutputChannels()));
+  dcBlocker.prepare(sampleRate, numChannels);
+  eq.prepare(sampleRate, numChannels);
+
   outputVolume.prepare(sampleRate);
 }
 
@@ -97,17 +100,22 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
   const auto numChannelsToProcess =
       (numInputChannels == 1) ? 1 : buffer.getNumChannels();
 
-  // A view on the first numChannelsToProcess channels of buffer: no sample copy,
-  // and no heap allocation (JUCE stores up to 32 channel pointers internally).
+  // A view on the first numChannelsToProcess channels of buffer: no sample
+  // copy, and no heap allocation (JUCE stores up to 32 channel pointers
+  // internally).
   juce::AudioBuffer<float> processedChannels{buffer.getArrayOfWritePointers(),
                                              numChannelsToProcess, numSamples};
 
-  // TODO(Mathis): add the rest of the chain (EQ, cab)
+  // TODO(Mathis): add the rest of the chain (cab)
   inputGain.setKnob(parameters.gain.get());
   inputGain.process(processedChannels);
 
   Waveshaper::process(processedChannels);
   dcBlocker.process(processedChannels);
+
+  eq.setKnobs(parameters.bass.get(), parameters.mid.get(),
+              parameters.treble.get());
+  eq.process(processedChannels);
 
   outputVolume.setGainDecibels(parameters.volume.get());
   outputVolume.process(processedChannels);
