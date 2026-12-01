@@ -85,8 +85,11 @@ Convolution (`juce::dsp::Convolution`, zero latency) with the impulse response
 of a Fender '65 Super Reverb 4×10 cabinet with Jensen P10R speakers (SM57,
 2.5" off-centre), the same speaker configuration as the 5F6-A Bassman. 99.9 %
 of the IR energy lies in its first 16 ms, so it is trimmed to 100 ms to save
-CPU. The IR is compiled into the plugin (JUCE binary data). Cab off bypasses
-it with a 50 ms crossfade.
+CPU. The IR is compiled into the plugin (JUCE binary data). JUCE normalises
+it to an energy of $0.125^2$ (−18 dB on white noise); since a guitar's energy
+sits in the speaker's passband, the actual drop is smaller, and a fixed
++6.5 dB makeup gain keeps the level similar with cab on and off. Cab off
+bypasses it with a 50 ms crossfade (the makeup gain ramps over the same 50 ms).
 
 ## Parameters
 
