@@ -27,4 +27,11 @@ TEST(PluginProcessor, MonoInputIsCopiedToBothOutputs) {
     EXPECT_FLOAT_EQ(buffer.getSample(1, i), buffer.getSample(0, i));
   }
 }
+
+// Catches: a wrong master volume law (unity gain must stay at 8).
+TEST(PluginProcessor, VolumeKnobMapsToDecibels) {
+  EXPECT_FLOAT_EQ(volumeKnobToDb(0.f), -48.f);
+  EXPECT_FLOAT_EQ(volumeKnobToDb(8.f), 0.f);
+  EXPECT_FLOAT_EQ(volumeKnobToDb(10.f), 12.f);
+}
 }  // namespace faoxiamp

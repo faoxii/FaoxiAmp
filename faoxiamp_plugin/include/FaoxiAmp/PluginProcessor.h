@@ -8,6 +8,7 @@
 #include "FaoxiAmp/SmoothedGain.h"
 #include "FaoxiAmp/Waveshaper.h"
 #include "FaoxiAmp/ThreeBandEq.h"
+#include "FaoxiAmp/Cabinet.h"
 
 
 namespace faoxiamp {
@@ -48,8 +49,9 @@ private:
   Parameters parameters{*this};
   InputGain inputGain;
   DcBlocker dcBlocker;
-  SmoothedGain outputVolume; // master volume
   ThreeBandEq eq;
+  Cabinet cabinet;
+  SmoothedGain outputVolume; // master volume
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

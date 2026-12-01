@@ -97,7 +97,10 @@ target_sources(faoxiamp_core
         ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/include/FaoxiAmp/DcBlocker.h
         ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/include/FaoxiAmp/SmoothedGain.h
         ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/include/FaoxiAmp/ThreeBandEq.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/include/FaoxiAmp/Cabinet.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/include/FaoxiAmp/PluginEditor.h
         ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/source/Parameters.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/source/PluginEditor.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/source/PluginProcessor.cpp
 
 )
@@ -114,10 +117,20 @@ target_compile_definitions(faoxiamp_core
 
 target_compile_options(faoxiamp_core INTERFACE "${PROJECT_WARNINGS_CXX}")
 
+# Resources compiled into the binary (generates BinaryData.h, namespace
+# BinaryData). The cabinet IR is loaded from memory, no file on disk needed.
+juce_add_binary_data(FaoxiAmpBinaryData
+  SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/faoxiamp_plugin/resources/ir/super_reverb_4x10_p10r_sm57.wav
+)
+# Needed when the static library ends up inside a plugin (shared library).
+set_target_properties(FaoxiAmpBinaryData PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+
 target_link_libraries(faoxiamp_core
   INTERFACE
     juce::juce_audio_utils
     juce::juce_dsp
+    FaoxiAmpBinaryData
 )
 
 target_link_libraries(

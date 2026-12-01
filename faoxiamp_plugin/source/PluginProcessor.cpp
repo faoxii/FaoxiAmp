@@ -1,5 +1,7 @@
 #include "FaoxiAmp/PluginProcessor.h"
 
+#include "FaoxiAmp/PluginEditor.h"
+
 #include <ranges>
 
 namespace faoxiamp {
@@ -28,8 +30,8 @@ bool PluginProcessor::isMidiEffect() const {
 }
 
 double PluginProcessor::getTailLengthSeconds() const {
-  // Will become the cabinet IR length once the convolution is in.
-  return 0.0;
+  // The cabinet IR keeps ringing after the input stops.
+  return Cabinet::maxIrSeconds;
 }
 
 int PluginProcessor::getNumPrograms() {
@@ -57,15 +59,16 @@ void PluginProcessor::changeProgramName(int index,
 
 void PluginProcessor::prepareToPlay(double sampleRate,
                                     int expectedMaxFramesPerBlock) {
-  // TODO(Mathis): prepare the rest of the chain (cab)
-  juce::ignoreUnused(expectedMaxFramesPerBlock);
   const auto numChannels =
       juce::jmax(getTotalNumInputChannels(), getTotalNumOutputChannels());
   inputGain.prepare(sampleRate);
   dcBlocker.prepare(sampleRate, numChannels);
   eq.prepare(sampleRate, numChannels);
+  cabinet.prepare(sampleRate,expectedMaxFramesPerBlock, numChannels);
 
   outputVolume.prepare(sampleRate);
+
+
 }
 
 void PluginProcessor::releaseResources() {
@@ -106,7 +109,6 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
   juce::AudioBuffer<float> processedChannels{buffer.getArrayOfWritePointers(),
                                              numChannelsToProcess, numSamples};
 
-  // TODO(Mathis): add the rest of the chain (cab)
   inputGain.setKnob(parameters.gain.get());
   inputGain.process(processedChannels);
 
@@ -117,7 +119,11 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
               parameters.treble.get());
   eq.process(processedChannels);
 
-  outputVolume.setGainDecibels(parameters.volume.get());
+  cabinet.setEnabled(parameters.cabEnabled.get());
+  cabinet.process(processedChannels);
+
+
+  outputVolume.setGainDecibels(volumeKnobToDb(parameters.volume.get()));
   outputVolume.process(processedChannels);
 
   // Mono in, stereo out: the processed signal of channel 0 is copied to the
@@ -134,8 +140,7 @@ bool PluginProcessor::hasEditor() const {
 }
 
 juce::AudioProcessorEditor* PluginProcessor::createEditor() {
-  // Temporary UI: JUCE draws one slider per parameter automatically.
-  return new juce::GenericAudioProcessorEditor(*this);
+  return new PluginEditor(*this);
 }
 
 void PluginProcessor::getStateInformation(juce::MemoryBlock& destData) {
